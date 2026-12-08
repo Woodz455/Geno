@@ -215,6 +215,28 @@ l'iPhone restent dans la base, avec leur étiquette, et ne servent pas au choix.
 « Détail inchangé » n'ajoute rien à l'écart des leviers qu'il accompagne : ces deux premières
 lignes égalent l'occlusion moitié seule (0,712) et la fenêtre seule (0,714).
 
+### Révision du 2026-12-08 — le choix sur l'iPhone seul, les PC en attente
+
+**Pourquoi.** L'utilisateur n'a, pour l'instant, que l'iPhone 14 : ni le PC Iris Xe ni la machine
+à GPU dédié. Le protocole prévoit ce cas (« si un passage matériel manque : correction faite,
+verdict matériel en attente »). Il ne dit pas comment choisir la correction avec une seule cible.
+
+**Ce qui change.** Le choix de la correction se fait sur l'iPhone seul, avec la même règle,
+écrite plus haut (passage 1 = diagnostic v7) :
+- parmi les réglages à p95 rAF ≤ 20 ms, celui d'écart d'image le plus faible ;
+- l'occlusion coupée en dernier recours.
+
+L'iPhone est la cible la plus contrainte. En octobre (semaine 13), l'Iris Xe tenait déjà 16,8 ms
+au p95 sur la plongée entière, avant toute correction. Rien n'est supposé pour autant : les deux
+PC passent le passage 2 dès qu'ils sont disponibles. Jusque-là, leur verdict est « en attente »,
+et chaque document qui parle de la semaine 22 le dit.
+
+**Ce qui ne change pas** : les seuils (20 ms, 256 Mo), la règle de choix, les écarts mesurés.
+
+**Si rien ne tient sur l'iPhone**, combinaisons comprises : aucun réglage par défaut n'est choisi.
+La suite est un diagnostic de ce qui coûte encore, proposé à l'utilisateur avant toute
+modification de la règle.
+
 ### Cliquet provisoire (2026-11-25)
 
 Pour que la CI tourne dès maintenant, `tools/perf-budgets.json` est inscrit à la qualité de
