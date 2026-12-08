@@ -345,6 +345,73 @@ shaders dépouillés compilent.
 
 ---
 
+## 5 bis. Support, repli et budgets de performance (semaine 22)
+
+### Ce que la page exige, et ce qu'elle fait sans
+
+`packages/viewer/src/support.ts` détecte, avant d'ouvrir la scène :
+- **WebGL2** ;
+- **`EXT_color_buffer_float`**, pour la profondeur flottante de l'occlusion ambiante ;
+- **le rendu en entiers 32 bits** (une cible RGBA32UI complète), pour le picking ;
+- **`MAX_TEXTURE_SIZE`** ;
+- **`navigator.gpu`**, noté pour information seulement.
+
+**Les pages qui ouvrent la scène** (plongée, découverte, recherche, variant, vues liées) passent
+par `apps/dive/gate.ts`. Si le support suffit, la page est chargée par un `import()` dynamique.
+Sinon, `apps/dive/fallback.ts` montre un message qui nomme ce qui manque, en français ou en
+anglais. Il dessine aussi l'aperçu en Canvas2D : les billes de l'aperçu, projetées, colorées par
+territoire et triées par profondeur. Jamais un écran noir, jamais une exception.
+
+**`first.html`** fait la détection en ligne, sans la porte, pour rester sous son budget d'octets
+(17,1 Kio).
+
+`tools/fallback.mjs` le vérifie en lançant Chromium avec `--disable-webgl`, puis avec
+`--disable-3d-apis`, sur 7 pages, soit 14 cas.
+
+### WebGPU : détecté, pas porté
+
+WebGL2 reste le seul moteur (décision de l'utilisateur, 2026-11-25). Un port toucherait :
+- les **9 programmes GLSL** (sphères imposteurs, disques, tubes, occlusion ambiante,
+  composition), à réécrire en WGSL ;
+- **17 fichiers** et quelque **260 appels `gl.*`**, à recomposer en passes de rendu et groupes de
+  liaison ;
+- le **picking**, dont la relecture d'un pixel devient asynchrone (`mapAsync`), ce qui change
+  `select` ;
+- **les suites headless**, qui devraient tourner sur un adaptateur WebGPU logiciel.
+
+Estimation : **environ quatre semaines**, parité d'image comprise. Ce port n'est pas fait.
+
+### Qualité de rendu et budgets
+
+`openDive(..., { quality })` règle trois leviers (`apps/dive/dive.ts`) :
+- **`ao`** : occlusion ambiante pleine, à demi-résolution (suréchantillonnage bilatéral guidé
+  par la profondeur), ou coupée ;
+- **`window`** : les nucléosomes et l'ADN de toute la fenêtre générée, ou du seul champ de vue ;
+- **`cull`** : les segments de tube hors du cône de vue. Trois modes :
+  - « off » : rien n'est éliminé ;
+  - « same » : éliminés, avec le détail calculé comme sans élimination ;
+  - « on » : éliminés, avec le détail tiré des seuls visibles.
+
+**Le défaut est `cull: "same"`**, choisi par la règle pré-enregistrée de
+[`S22_BUDGETS.md`](S22_BUDGETS.md) sur l'iPhone 14. Son écart d'image contre l'ancien rendu est
+nul. Sans élimination, `TubeRenderer.classify` dessinait 27,3 millions de sommets par image à
+l'échelle de l'hélice. La plupart venaient de segments derrière la caméra, ramenés à une
+profondeur de 10⁻⁶ et donc au niveau de détail maximal.
+
+**La CI** (`.github/workflows/perf.yml`, ou `pnpm perf` en local) ne mesure aucun temps.
+`tools/glcount.js` enveloppe le prototype de WebGL2 et compte, sur les 240 images de la plongée
+sous SwiftShader :
+- appels de dessin, instances, sommets ;
+- pixels des passes plein écran ;
+- octets GPU alloués.
+
+`tools/perf.mjs --check` compare ces compteurs, la taille de chaque page et les octets du
+premier rendu à `tools/perf-budgets.json`. Chaque budget vaut la valeur mesurée plus 10 %, et
+un dépassement fait échouer la CI. Les temps, eux, ne viennent que du banc matériel
+(`apps/dive/materiel.ts`).
+
+---
+
 ## 6. Mapping coordonnée ↔ position 3D
 
 Les deux sens sont nécessaires, et les deux doivent être rapides.

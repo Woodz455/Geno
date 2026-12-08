@@ -249,7 +249,10 @@ export interface Quality {
   window: "context" | "visible";
   cull: CullMode;
 }
-export const DEFAULT_QUALITY: Quality = { ao: "full", window: "context", cull: "off" };
+/** Le réglage par défaut, choisi par la règle de `docs/S22_BUDGETS.md` sur le passage 1 de
+ *  l'iPhone 14 (2026-12-08) : l'élimination hors champ à détail inchangé, p95 rAF 20 ms sur le
+ *  passage lent, écart d'image nul (0,0000 sur 255). Les deux PC sont en attente. */
+export const DEFAULT_QUALITY: Quality = { ao: "full", window: "context", cull: "same" };
 
 /** Une paire de bases vue **de côté** (semaine 12) : l'œil sur la dyade de la paire `rank`
  *  (rang dans la région fine), son barreau couché dans le plan de l'image, `width` µm de champ.

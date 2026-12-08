@@ -341,6 +341,7 @@ async function main(): Promise<void> {
     publish({
       ok: r.diffs.length === BENCH && Number.isFinite(r.diffs[0]),
       hard: HARD,
+      quality: { ...scene.quality },
       frames: r.frames,
       size: r.size,
       gpu: r.gpu,

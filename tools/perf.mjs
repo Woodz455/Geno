@@ -88,7 +88,7 @@ try {
   const max = (k) => Math.max(...fr.map((f) => f[k]));
   const at = (k) => fr.findIndex((f) => f[k] === max(k));
   result = {
-    quality: { ao: AO || "full", window: WINDOW || "context", cull: CULL || "off" },
+    quality: dive.geno.quality ?? null,
     frames_counted: fr.length,
     unknown_formats: dive.gl.unknownFormats,
     budgets: {

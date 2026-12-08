@@ -49,6 +49,8 @@ const VARIANTS: [string, Partial<Quality>][] = [
   ["élimination (détail inchangé) + fenêtre + occlusion moitié", { cull: "same", window: "visible", ao: "half" }],
   ["élimination + fenêtre + occlusion moitié", { cull: "on", window: "visible", ao: "half" }],
 ];
+/** La qualité pleine d'origine, contre laquelle chaque réglage du diagnostic se lit. */
+const REFERENCE: Quality = { ao: "full", window: "context", cull: "off" };
 /** Un refus de la base arrive en `{ code, message }`, pas en `Error` : le dire en clair. */
 const why = (e: unknown): string =>
   e instanceof Error ? e.message
@@ -260,7 +262,8 @@ async function main(): Promise<void> {
       });
       let saved = 0;
       for (const [k, [name, q, whole]] of passes.entries()) {
-        scene.setQuality({ ...DEFAULT_QUALITY, ...q });
+        // Les réglages se lisent contre la qualité pleine d'origine ; la dernière passe, au défaut.
+        scene.setQuality(whole ? DEFAULT_QUALITY : { ...REFERENCE, ...q });
         const r = await runBench(scene, whole ? FRAMES : SEGMENT.frames, {
           ...(whole ? {} : { from: SEGMENT.from, to: SEGMENT.to }),
           onProgress: (f, phase) => (status.textContent = `Diagnostic ${k + 1}/${passes.length} — ${name}, passe ${phase} : ${Math.round(f * 100)} %`),
